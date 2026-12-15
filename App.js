@@ -1,81 +1,94 @@
-
-import { Text, View, TextInput, Button, Alert } from 'react-native';
-import { useState } from 'react';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  Button,
+  FlatList,
+  StyleSheet,
+} from 'react-native';
 
 export default function App() {
+  const [nom, setNom] = useState('');
+  const [note, setNote] = useState('');
+  const [etudiants, setEtudiants] = useState([]);
 
-  let nom = "Tojosoa 😎";
-  const numero_initial = "123-456-7890";
-  const solde_initial = 40000;
-
-  const [solde, setSolde] = useState(40000);
-  const [montant, setMontant] = useState('');
-  const [dernier_solde, setDernierSolde] = useState(40000);
-  const [dernier_montant, setDernierMontant] = useState(0);
-
-  function deposer() {
-    if (Number(montant) > 0) {
-      setDernierSolde(solde);
-      setSolde(solde + Number(montant));
-      setDernierMontant(Number(montant));
-      setMontant('');
-    } else {
-      Alert.alert("Erreur", "Montant invalide");
+  const ajouterEtudiant = () => {
+    if (nom === '' || note === '') {
+      return;
     }
-  }
 
-  function retirer() {
-    if (Number(montant) > 0 && Number(montant) <= solde) {
-      setDernierSolde(solde);
-      setSolde(solde - Number(montant));
-      setDernierMontant(Number(montant));
-      setMontant('');
-    } else {
-      Alert.alert("Erreur", "Montant invalide ou solde insuffisant");
-    }
-  }
+    const nouvelEtudiant = {
+      id: Date.now().toString(),
+      nom: nom,
+      note: note,
+    };
 
+    setEtudiants([...etudiants, nouvelEtudiant]);
+    setNom('');
+    setNote('');
+  };
 
-  function reinitialiser() {
-    setSolde(solde_initial);
-    setDernierSolde(solde_initial);
-    setDernierMontant(0);
-    setMontant('');
-  }
+  return (
+    <View style={styles.container}>
+      <Text style={styles.titre}>Notes des étudiants</Text>
 
-  return(
-    <View>
+      <TextInput
+        style={styles.input}
+        placeholder="Nom de l'étudiant(e)"
+        value={nom}
+        onChangeText={setNom}
+      />
 
-   
-      <View>
+      <TextInput
+        style={styles.input}
+        placeholder="Note sur 20"
+        keyboardType="numeric"
+        value={note}
+        onChangeText={setNote}
+      />
 
-        <Text>Nom : {nom}</Text>
-        <Text>Numero : {numero_initial}</Text>
-        <Text>Solde initial : {solde_initial} Ar</Text>
-      </View>
-      <View>
-        <TextInput
-          placeholder="Montant"
-          keyboardType="numeric"
-          value={montant}
-          onChangeText={setMontant}
-        />
+      <Button title="Ajouter" onPress={ajouterEtudiant} />
 
-        <Button title="Deposer" onPress={deposer} />
-        <Button title="Retirer" onPress={retirer} />
-      </View>
-
-      <View>
-
-        <Text>Solde actuel : {solde} Ar</Text>
-
-        <Text>Dernier solde actuel : {dernier_solde} Ar</Text>
-
-        <Text>Dernier montant deposer ou retirer : {dernier_montant} Ar</Text>
-
-        <Button title="Reinitialiser" onPress={reinitialiser} />
-      </View>
-
+      <FlatList
+        style={styles.liste}
+        data={etudiants}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <Text style={styles.ligne}>
+            {item.nom} : {item.note}/20
+          </Text>
+        )}
+      />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 20,
+    paddingTop: 60,
+  },
+  titre: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: 'gray',
+    padding: 10,
+    marginBottom: 10,
+  },
+  liste: {
+    marginTop: 20,
+  },
+  ligne: {
+    fontSize: 18,
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+  },
+});
